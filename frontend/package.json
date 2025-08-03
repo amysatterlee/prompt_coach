@@ -1,7 +1,8 @@
 {
-  "name": "emojify-frontend",
+  "name": "prompt-coach-frontend",
   "private": true,
   "version": "0.0.0",
+  "description": "Frontend for Prompt Coach app",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
