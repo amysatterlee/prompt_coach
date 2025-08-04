@@ -14,9 +14,10 @@
 
     isLoading = true;
     error = '';
+    improvedPrompt = '';
     
     try {
-      const response = await fetch(`${API_URL}/evaluate`, {
+      const response = await fetch(`${API_URL}/evaluate-stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -28,8 +29,41 @@
         throw new Error('Failed to evaluate prompt');
       }
       
-      const data = await response.json();
-      improvedPrompt = data.improvedPrompt;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      
+      while (true) {
+        const { done, value } = await reader.read();
+        
+        if (done) break;
+        
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n');
+        
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6);
+            
+            if (data === '[DONE]') {
+              break;
+            }
+            
+            try {
+              const parsed = JSON.parse(data);
+              
+              if (parsed.error) {
+                throw new Error(parsed.error);
+              }
+              
+              if (parsed.content) {
+                improvedPrompt += parsed.content;
+              }
+            } catch (e) {
+              // Skip invalid JSON
+            }
+          }
+        }
+      }
     } catch (err) {
       error = err.message;
     } finally {
