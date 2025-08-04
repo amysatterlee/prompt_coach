@@ -34,7 +34,7 @@ Consider these aspects when improving prompts:
 - Constraints or requirements
 - Tone and style guidance
 
-Provide an improved version that maintains the original intent but makes it more effective.`;
+Provide an improved version that maintains the original intent but makes it more effective. Return only the improved prompt.`;
 
     const response = await openAI.generateContent(
       model,
@@ -77,7 +77,7 @@ Consider these aspects when improving prompts:
 - Constraints or requirements
 - Tone and style guidance
 
-Provide an improved version that maintains the original intent but makes it more effective.`;
+Provide an improved version that maintains the original intent but makes it more effective. Return only the improved prompt.`;
 
     const stream = openAI.generateContentStream(
       model,
